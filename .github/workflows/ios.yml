@@ -1,0 +1,50 @@
+name: iOS unsigned IPA
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Проверить приложение
+        run: |
+          npm ci
+          npm test
+      - name: Подготовить проект Xcode
+        run: |
+          npx expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+      - name: Собрать для iPhone без подписи
+        run: |
+          xcodebuild -workspace ios/ReleaseDuty.xcworkspace -scheme ReleaseDuty \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Упаковать приложение в IPA
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir Payload
+          ditto DerivedData/Build/Products/Release-iphoneos/ReleaseDuty.app Payload/ReleaseDuty.app
+          test -s Payload/ReleaseDuty.app/main.jsbundle
+          ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/ReleaseDuty.ipa"
+          unzip -tq "$GITHUB_WORKSPACE/ReleaseDuty.ipa"
+          echo "Release Duty · ${GITHUB_SHA:0:8}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ReleaseDuty-iOS
+          path: ReleaseDuty.ipa
+          if-no-files-found: error

@@ -1,0 +1,47 @@
+name: Android APK
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Проверить приложение
+        run: |
+          npm ci
+          npm test
+      - name: Передать хеш в облачный профиль Expo
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs')
+          const config = require('./eas.json')
+          const profile = config.build.preview
+          profile.env = { ...profile.env, EXPO_PUBLIC_COMMIT: process.env.GITHUB_SHA }
+          fs.writeFileSync('eas.json', JSON.stringify(config, null, 2))
+          NODE
+          npm install --global eas-cli@28.5.0
+      - name: Дождаться APK в Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "::error::Добавь EXPO_TOKEN в GitHub Secrets"; exit 1; }
+          eas build --platform android --profile preview --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+          node <<'NODE'
+          const fs = require('node:fs')
+          const result = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/build.json', 'utf8'))
+          const build = Array.isArray(result) ? result[0] : result
+          if (build.status !== 'FINISHED' || !build.artifacts?.buildUrl) throw Error('Нет готового APK')
+          const link = 'https://expo.dev/accounts/' + build.app.ownerAccount.name + '/projects/' + build.app.slug + '/builds/' + build.id
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '[APK в Expo](' + link + ') · ' + process.env.GITHUB_SHA.slice(0,8))
+          NODE
