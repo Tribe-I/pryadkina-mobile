@@ -1,4 +1,4 @@
-import { Text, Linking } from "react-native";
+import { Image, View, Text, Linking } from "react-native";
 import { useState } from "react";
 import type { Props } from "./App";
 import { seed } from "./rules";
@@ -7,15 +7,39 @@ export default function About({ db, commit, notify }: Props) {
   const [confirm, ask] = useState(false);
   return (
     <>
-      <Text style={s.title}>О приложении</Text>
+      <View
+        style={[
+          s.card,
+          {
+            padding: 0,
+            minHeight: 152,
+            overflow: "hidden",
+            justifyContent: "center",
+          },
+        ]}
+      >
+        <Image
+          source={require("./assets/train.png")}
+          resizeMode="cover"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "100%",
+            height: "100%",
+          }}
+        />
+        <View style={{ width: "54%", padding: 14, paddingRight: 0, gap: 8 }}>
+          <H>Release Duty</H>
+          <P>Планировщик дежурств по релизам</P>
+          <Text selectable style={s.tag}>
+            Сборка {process.env.EXPO_PUBLIC_COMMIT?.slice(0, 8) || "dev"}
+          </Text>
+        </View>
+      </View>
       <Card>
-        <H>Release Duty</H>
-        <P>Планировщик дежурств продактов по подготовке Release Notes.</P>
-        <Text style={s.tag}>СБОРКА</Text>
-        <Text selectable style={s.title}>
-          {process.env.EXPO_PUBLIC_COMMIT?.slice(0, 8) || "dev"}
-        </Text>
         <B
+          hot
           t="Открыть веб-версию ↗"
           go={() =>
             Linking.openURL("https://tribe-i.ru/pryadkina/release-duty/").catch(
@@ -27,7 +51,7 @@ export default function About({ db, commit, notify }: Props) {
       <Card>
         <H>Все релизы. Одна очередь.</H>
         <P>
-          Орбита — администратор. В календаре добавь релиз или загрузи график и
+          Эверест — администратор. В календаре добавь релиз или загрузи график и
           нажми «Распределить». За один круг каждый профиль получает одно
           дежурство.
         </P>
