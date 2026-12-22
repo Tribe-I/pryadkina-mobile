@@ -1,7 +1,7 @@
 import { c } from "./theme";
 import { useState } from "react";
 import { View, Text, StatusBar, Platform } from "react-native";
-import { DB, seed, stale, pending } from "./rules";
+import { DB, stale, pending } from "./rules";
 import { load, save } from "./storage";
 import { B, Row, styles as s } from "./ui";
 import Home from "./Home";
@@ -13,13 +13,26 @@ export type Props = {
 };
 export default function App() {
   const [message, notify] = useState("");
-  const [db, update] = useState<DB>(() => {
+  function readSchedule(): DB | null {
     try {
       return load();
     } catch {
-      return seed();
+      return null;
     }
-  });
+  }
+  const [db, update] = useState<DB | null>(readSchedule);
+  if (!db)
+    return (
+      <View
+        style={[s.page, { padding: 24, justifyContent: "center", gap: 16 }]}
+      >
+        <Text style={s.h}>Не удалось открыть график</Text>
+        <Text style={s.text}>
+          Сохранённые данные не изменены. Разблокируй телефон и попробуй снова.
+        </Text>
+        <B t="Повторить" go={() => update(readSchedule())} />
+      </View>
+    );
   function commit(message: string, edit: (copy: DB) => void) {
     try {
       const copy: DB = JSON.parse(JSON.stringify(db));
