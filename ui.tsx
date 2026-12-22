@@ -1,15 +1,15 @@
+import { Icon } from "./Symbols";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useState, type ReactNode } from "react";
 import { day, fmt } from "./rules";
-export const ink = "#192137",
-  red = "#C62C25",
-  paper = "#F2F4F8";
+import { c, radius, shadow } from "./theme";
+export const { ink, red, paper } = c;
 export const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: paper },
   body: {
-    padding: 16,
-    gap: 14,
-    paddingBottom: 80,
+    padding: 12,
+    gap: 12,
+    paddingBottom: 24,
     maxWidth: 680,
     width: "100%",
     alignSelf: "center",
@@ -23,17 +23,23 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.6,
   },
   h: { color: ink, fontSize: 18, fontWeight: "700" },
-  text: { color: "#48556B", fontSize: 15, lineHeight: 21 },
+  text: { color: c.muted, fontSize: 15, lineHeight: 21 },
   tag: { color: red, fontWeight: "700", fontSize: 12, letterSpacing: 1 },
-  card: { backgroundColor: "white", padding: 16, borderRadius: 18, gap: 11 },
+  card: {
+    backgroundColor: c.white,
+    padding: 14,
+    borderRadius: radius.card,
+    gap: 11,
+    ...shadow,
+  },
   btn: {
     minHeight: 44,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 13,
     paddingVertical: 9,
-    borderRadius: 13,
-    backgroundColor: "#E6EAF2",
+    borderRadius: radius.pill,
+    backgroundColor: c.mist,
     maxWidth: "100%",
   },
   btnText: { fontWeight: "600", color: ink, fontSize: 14, textAlign: "center" },
@@ -57,11 +63,17 @@ export function B({
       onPress={go}
       style={({ pressed }) => [
         styles.btn,
-        (hot || on) && { backgroundColor: hot ? red : ink },
+        (hot || on) && { backgroundColor: hot ? red : c.soft },
         pressed && { opacity: 0.62 },
       ]}
     >
-      <Text style={[styles.btnText, (on || hot) && { color: "white" }]}>
+      <Text
+        style={[
+          styles.btnText,
+          on && { color: c.strong },
+          hot && { color: c.white },
+        ]}
+      >
         {t}
       </Text>
     </Pressable>
@@ -88,11 +100,32 @@ export const monthOf = (date: string) =>
 export function Month({ m, set }: { m: number; set: (m: number) => void }) {
   return (
     <Row>
-      <B t="‹" go={() => set(Math.max(-324, m - 1))} />
-      <H>
+      <Text
+        style={[styles.title, { fontSize: 21, flex: 1 }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
         {months[((m % 12) + 12) % 12]} {2027 + Math.floor(m / 12)}
-      </H>
-      <B t="›" go={() => set(Math.min(875, m + 1))} />
+      </Text>
+      {[-1, 1].map((n) => (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={n < 0 ? "Предыдущий месяц" : "Следующий месяц"}
+          key={n}
+          hitSlop={4}
+          onPress={() => set(Math.max(-324, Math.min(875, m + n)))}
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 19,
+            backgroundColor: c.mist,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon name={n < 0 ? "left" : "right"} size={18} weight={3} />
+        </Pressable>
+      ))}
     </Row>
   );
 }
@@ -112,7 +145,7 @@ export function Grid({
       {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((x) => (
         <Text
           key={x}
-          style={{ width: "14.28%", textAlign: "center", color: "#556379" }}
+          style={{ width: "14.28%", textAlign: "center", color: c.muted }}
         >
           {x}
         </Text>
@@ -135,7 +168,7 @@ export function Grid({
                 textAlign: "center",
                 paddingVertical: 7,
                 color: marked(d) ? red : ink,
-                backgroundColor: marked(d) ? "#FFE7E2" : "white",
+                backgroundColor: marked(d) ? c.soft : c.white,
                 borderRadius: 10,
                 fontWeight: "600",
               }}

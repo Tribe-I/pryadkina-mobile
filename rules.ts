@@ -21,7 +21,7 @@ export type DB = {
   requests: Request[];
   log: string[];
 };
-export const profiles = ["Орбита", "Комета", "Спектр", "Импульс", "Зенит"];
+export const profiles = ["Эверест", "Эльбрус", "Сиерра", "Маттерхорн"];
 export const products = [
   "АИ iOS",
   "АИ Android",
@@ -29,7 +29,7 @@ export const products = [
   "ГИ Android",
   "АИО Web",
 ];
-export const queue = [1, 2, 0, 3, 4];
+export const queue = [1, 2, 0, 3];
 export const pending = "Ожидает ответа";
 export const label = (s: Release) => s.product + " " + s.version;
 export const owner = (s: Shift) =>
@@ -150,16 +150,14 @@ export function search(db: DB, query: string) {
 export function seed() {
   const db: DB = { shifts: [], vac: [], requests: [], log: [] };
   const samples: [number, string, number, number][] = [
-    [4, "5.1", 4, 8],
-    [3, "2.3", 11, 15],
+    [2, "5.1", -24, -20],
+    [1, "4.3", 11, 15],
     [0, "4.2", 18, 29],
-    [2, "2.4", 20, 23],
-    [1, "4.3", 32, 43],
+    [3, "5.2", 20, 24],
     [0, "4.4", 45, 57],
-    [4, "5.2", 53, 62],
+    [4, "5.4", 53, 62],
     [2, "2.5", 65, 72],
     [1, "4.5", 68, 82],
-    [3, "2.6", 76, 89],
   ];
   add(
     db,
@@ -170,8 +168,10 @@ export function seed() {
       end: day(0, b),
     })),
   );
+  db.shifts[0].round = 1;
+  db.shifts[0].u = 2;
   db.shifts[0].done = true;
   distribute(db);
-  db.requests.push({ a: 4, b: 2, from: 4, to: 0, status: pending });
+  db.requests.push({ a: 1, b: 2, from: 1, to: 0, status: pending });
   return db;
 }

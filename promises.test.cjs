@@ -28,7 +28,7 @@ test("Апрельский пример и однодневный отпуск",
   add(db, csv(sample));
   distribute(db);
   assert.deepEqual(
-    db.shifts.slice(10, 12).map((x) => x.u),
+    db.shifts.slice(8, 10).map((x) => x.u),
     [2, 1],
   );
   assert.throws(() => add(db, csv(sample)));
@@ -37,12 +37,12 @@ test("Оба назначения переживают сериализацию,
   const db = seed();
   accept(db, db.requests[0], 0);
   const copy = JSON.parse(JSON.stringify(db));
-  assert.deepEqual([copy.shifts[2].u, copy.shifts[4].u], [4, 0]);
+  assert.deepEqual([copy.shifts[2].u, copy.shifts[1].u], [1, 0]);
   assert.throws(() => accept(copy, copy.requests[0], 0));
 });
 test("Отпуск исключает конфликтующий обмен", () => {
   const db = seed();
-  addVacation(db, 4, { start: day(0, 29), end: day(0, 29) });
+  addVacation(db, 1, { start: day(0, 29), end: day(0, 29) });
   assert.throws(() => accept(db, db.requests[0], 0));
 });
 test("История показывает только 4.2 и обрабатывает пустую выдачу", () => {
@@ -93,4 +93,19 @@ test("XLSX с общим словарём и текстовой версией",
     await sheet(await zip.generateAsync({ type: "uint8array" })),
     csv(sample).slice(0, 1),
   );
+});
+
+test("В каждом полном круге четыре разные команды", () => {
+  const db = seed();
+  add(db, csv(sample));
+  distribute(db);
+  for (const round of [1, 2, 3])
+    assert.deepEqual(
+      db.shifts
+        .filter((x) => x.round === round)
+        .map((x) => x.u)
+        .sort(),
+      [0, 1, 2, 3],
+    );
+  assert.equal(db.shifts.at(-1).round, 4);
 });

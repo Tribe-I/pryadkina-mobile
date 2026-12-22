@@ -1,10 +1,10 @@
+import { c } from "./theme";
 import { useState } from "react";
-import { View, Text, ScrollView, StatusBar, Platform } from "react-native";
+import { View, Text, StatusBar, Platform } from "react-native";
 import { DB, seed, stale, pending } from "./rules";
 import { load, save } from "./storage";
-import { B, Row, styles as s, red } from "./ui";
+import { B, Row, styles as s } from "./ui";
 import Home from "./Home";
-import About from "./About";
 
 export type Props = {
   db: DB;
@@ -12,7 +12,6 @@ export type Props = {
   notify: (message: string) => void;
 };
 export default function App() {
-  const [about, show] = useState(false);
   const [message, notify] = useState("");
   const [db, update] = useState<DB>(() => {
     try {
@@ -49,40 +48,18 @@ export default function App() {
         },
       ]}
     >
-      <View
-        style={{
-          paddingHorizontal: 16,
-          paddingVertical: 6,
-          backgroundColor: "white",
-        }}
-      >
-        <Row>
-          <Text
-            style={{ flex: 1, fontSize: 19, fontWeight: "900", color: red }}
-          >
-            ϟ Release Duty
-          </Text>
-          <B
-            t={about ? "← Главная" : "О приложении"}
-            go={() => {
-              show(!about);
-              notify("");
-            }}
-          />
-        </Row>
-      </View>
       {!!message && (
         <View
           style={{
             paddingHorizontal: 16,
             paddingVertical: 5,
-            backgroundColor: "#FDE5DD",
+            backgroundColor: c.peach,
           }}
         >
           <Row>
             <Text
               accessibilityLiveRegion="polite"
-              style={{ flex: 1, color: "#7D231F" }}
+              style={{ flex: 1, color: c.warning }}
             >
               {message}
             </Text>
@@ -90,9 +67,7 @@ export default function App() {
           </Row>
         </View>
       )}
-      <ScrollView key={String(about)} contentContainerStyle={s.body}>
-        {about ? <About {...props} /> : <Home {...props} />}
-      </ScrollView>
+      <Home {...props} />
     </View>
   );
 }
