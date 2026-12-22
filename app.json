@@ -25,6 +25,12 @@
     },
     "plugins": [
       "expo-sqlite"
-    ]
+    ],
+    "owner": "epryadkinas-team",
+    "extra": {
+      "eas": {
+        "projectId": "8081e6c4-643a-41f8-9a8c-39a868ef6322"
+      }
+    }
   }
 }
